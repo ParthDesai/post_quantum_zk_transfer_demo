@@ -112,7 +112,7 @@ pub fn run() {
     // 5. Ethereum Vault verifies proof, checks recipient payout binding, and releases escrowed ERC-20
     receipt
         .verify(CLAIM_AND_MINT_ID)
-        .expect("Ethereum Vault: PQ ZK proof verification failed!");
+        .expect("Ethereum Vault: post quantum ZK proof verification failed!");
 
     let journal: ClaimPublicJournal = receipt
         .journal
@@ -133,8 +133,8 @@ pub fn run() {
 
     println!("✅ Outbound Post-Quantum (LEZ -> ETH) ZK Proof verified by Ethereum Vault!");
     println!("Nullifier:0x{}", hex::encode(journal.nullifier));
-    println!("Escrow Released to Bob:{} ERC-20 units", net_payout);
-    println!("Relayer Fee Paid:{} ERC-20 units", journal.relayer_fee);
+    println!("Escrow Released to Bob:{} ERC-20 tokens", net_payout);
+    println!("Relayer Fee Paid:{} ERC-20 tokens", journal.relayer_fee);
 
     // 6. Auditor verification using only Bob's outbound `viewing_key`
     let bob_sk_bytes: [u8; 32] = bob_eth_secret_key.to_bytes().try_into().unwrap();
@@ -143,7 +143,7 @@ pub fn run() {
     let auditor_nullifier = derive_nullifier(&viewing_key, &auditor_stmt_id);
     assert_eq!(
         auditor_nullifier, journal.nullifier,
-        "Auditor outbound nullifier must match Ethereum Vault journal!"
+        "Auditor outbound nullifier must match Ethereum Vault journal"
     );
     println!("✅ Auditor verified the PQ outbound release on Ethereum using only the viewing key!");
 }

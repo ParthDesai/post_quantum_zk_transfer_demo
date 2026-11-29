@@ -102,7 +102,7 @@ pub fn run() {
     //    against `journal.receiver_mint_note`, records `journal.nullifier`, and releases escrowed ERC-20!
     receipt
         .verify(CLAIM_AND_MINT_ID)
-        .expect("Ethereum Vault: ZK proof verification failed!");
+        .expect("Ethereum Vault: zk proof verification failed!");
 
     let journal: ClaimPublicJournal = receipt
         .journal
@@ -128,8 +128,8 @@ pub fn run() {
 
     println!("✅ Outbound (LEZ -> ETH) ZK Proof verified by Ethereum Vault!");
     println!("Nullifier: 0x{}", hex::encode(journal.nullifier));
-    println!("Funds Released to Bob: {} ERC-20 units", net_payout);
-    println!("Relayer Fee Paid: {} ERC-20 units", journal.relayer_fee);
+    println!("Funds Released to Bob: {} ERC-20 tokens", net_payout);
+    println!("Relayer Fee Paid: {} ERC-20 tokens", journal.relayer_fee);
 
     // 6. Auditor verification using only Bob's outbound `viewing_key`:
     let bob_sk_bytes: [u8; 32] = bob_eth_secret_key.to_bytes().try_into().unwrap();
