@@ -1,0 +1,11 @@
+[package]
+name = "claim_and_mint"
+version = "0.1.0"
+edition = "2021"
+
+[workspace]
+
+[dependencies]
+risc0-zkvm = { version = "3.1.0", default-features = false, features = ["std"] }
+bridge-core = { path = "../../bridge-core" }
+serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }

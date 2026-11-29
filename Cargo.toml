@@ -1,0 +1,35 @@
+[workspace]
+resolver = "2"
+members = [
+    "bridge-core",
+    "methods",
+    "host",
+]
+exclude = [
+    "methods/guest",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+bridge-core = { path = "bridge-core" }
+methods = { path = "methods" }
+
+# RISC Zero zkVM dependencies
+risc0-zkvm = { version = "3.1.0", default-features = false }
+risc0-build = { version = "5.0.0-rc.1" }
+
+# Serialization
+serde = { version = "1.0", default-features = false, features = ["derive", "alloc"] }
+
+# Cryptography:
+# - sha2: Post-quantum hashing (commitments, viewing keys, nullifiers, Merkle trees, PQ address derivation)
+# - k256: Demo 1 (Classical secp256k1 ECDH & public key derivation)
+# - fips203: Demo 2 (NIST FIPS 203 ML-KEM-512 post-quantum key encapsulation, pure Rust)
+sha2 = { version = "0.10", default-features = false }
+k256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdh"] }
+fips203 = { version = "0.5", default-features = false }
+rand_core = { version = "0.6", default-features = false }
+hex = { version = "0.4", default-features = false, features = ["alloc"] }
