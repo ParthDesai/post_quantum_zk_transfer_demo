@@ -1,6 +1,7 @@
 use bridge_core::{
     compute_commitment, compute_statement_id, derive_nullifier, derive_viewing_key,
-    ClaimPublicJournal, ClaimWitness, DepositEvent,
+    ClaimPublicJournal, ClaimWitness, DepositEvent, ETH_CHAIN_ID, ETH_ERC20_TOKEN_ADDRESS,
+    LEZ_CHAIN_ID, LEZ_WRAPPED_TOKEN_ADDRESS,
 };
 use fips203::ml_kem_512::CipherText;
 use fips203::traits::{Decaps, Encaps, KeyGen, SerDes};
@@ -10,9 +11,6 @@ use methods::{CLAIM_AND_MINT_ELF, CLAIM_AND_MINT_ID};
 use risc0_zkvm::{default_prover, ExecutorEnv, Prover};
 use sha2::digest::Update;
 use sha2::Digest;
-
-const TARGET_CHAIN_ID: u64 = 1;
-const TARGET_TOKEN_ADDRESS: [u8; 32] = [2; 32];
 
 pub fn run() {
     // 1. Bob has:
@@ -51,12 +49,12 @@ pub fn run() {
         .finalize()
         .into();
 
-    let source_token_address: [u8; 32] = [3; 32];
+    let source_token_address: [u8; 32] = ETH_ERC20_TOKEN_ADDRESS;
     let source_amount = 10_000;
     let commitment: [u8; 32] = compute_commitment(
         &salt,
-        TARGET_CHAIN_ID,
-        &TARGET_TOKEN_ADDRESS,
+        LEZ_CHAIN_ID,
+        &LEZ_WRAPPED_TOKEN_ADDRESS,
         &source_token_address,
         source_amount,
         &bob_public_key_bytes,
@@ -81,8 +79,8 @@ pub fn run() {
         .into();
     let recovered_commitment: [u8; 32] = compute_commitment(
         &recovered_salt,
-        TARGET_CHAIN_ID,
-        &TARGET_TOKEN_ADDRESS,
+        LEZ_CHAIN_ID,
+        &LEZ_WRAPPED_TOKEN_ADDRESS,
         &source_token_address,
         source_amount,
         &bob_public_key_bytes,
@@ -98,11 +96,12 @@ pub fn run() {
         salt: recovered_salt,
         deposit_event,
         hashed_merkle_paths: [1; 32],
-        chain_id: 2,
+        chain_id: ETH_CHAIN_ID,
+        target_chain_id: LEZ_CHAIN_ID,
+        target_token_address: LEZ_WRAPPED_TOKEN_ADDRESS,
         relayer_fee: 1,
     };
 
-    // 5. Relayer submits Receipt -> LEZ verifier verifies `CLAIM_AND_MINT_ID`, records nf, mints tokens.
     let env = ExecutorEnv::builder()
         .write(&claim_witness)
         .expect("failed to serialize witness")
@@ -126,7 +125,11 @@ pub fn run() {
         .decode()
         .expect("failed to decode ClaimPublicJournal");
 
-    println!("✅ ZK Proof verified!");
+    assert_eq!(journal.sending_chain_id, ETH_CHAIN_ID);
+    assert_eq!(journal.target_chain_id, LEZ_CHAIN_ID);
+    assert_eq!(journal.target_token_address, LEZ_WRAPPED_TOKEN_ADDRESS);
+
+    println!("✅ ZK Proof verified on LEZ!");
     println!("Nullifier:0x{}", hex::encode(journal.nullifier));
     println!("Total Amount:{}", journal.total_amount);
     println!("Relayer Fee:{}", journal.relayer_fee);
@@ -140,7 +143,7 @@ pub fn run() {
     let viewing_key = derive_viewing_key(&bob_sk_bytes, &commitment);
 
     // Auditor independently computes statement_id and nullifier (without sk_bob!):
-    let auditor_stmt_id = compute_statement_id(&claim_witness.deposit_event, 2);
+    let auditor_stmt_id = compute_statement_id(&claim_witness.deposit_event, ETH_CHAIN_ID);
     let auditor_nullifier = derive_nullifier(&viewing_key, &auditor_stmt_id);
 
     assert_eq!(

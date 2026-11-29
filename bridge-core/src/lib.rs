@@ -3,6 +3,12 @@ use k256::{PublicKey, SecretKey};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
+pub const LEZ_CHAIN_ID: u64 = 1;
+pub const ETH_CHAIN_ID: u64 = 2;
+
+pub const LEZ_WRAPPED_TOKEN_ADDRESS: [u8; 32] = [2; 32];
+pub const ETH_ERC20_TOKEN_ADDRESS: [u8; 32] = [3; 32];
+
 pub fn derive_ecdh_pubkey(sk_bytes: &[u8; 32]) -> [u8; 33] {
     let sk = SecretKey::from_slice(sk_bytes).expect("valid 32-byte scalar");
     let pk: PublicKey = sk.public_key(); // <-- Under the hood, this computes `sk * G`!
@@ -75,7 +81,7 @@ pub fn derive_mint_note(
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct DepositEvent {
     pub commitment: [u8; 32],
-    pub ephermal_pubkey: Vec<u8>, // Holds 33-byte ECDH R in Demo 1, or 768-byte ML-KEM ciphertext in Demo 2
+    pub ephermal_pubkey: Vec<u8>, // Holds 33-byte ECDH R, or 768-byte ML-KEM ciphertext
     pub token_address: [u8; 32],
     pub amount: u128,
 }
@@ -98,11 +104,16 @@ pub struct ClaimWitness {
     pub deposit_event: DepositEvent,
     pub hashed_merkle_paths: [u8; 32],
     pub chain_id: u64,
+    pub target_chain_id: u64,
+    pub target_token_address: [u8; 32],
     pub relayer_fee: u128,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ClaimPublicJournal {
+    pub sending_chain_id: u64,
+    pub target_chain_id: u64,
+    pub target_token_address: [u8; 32],
     pub nullifier: [u8; 32],
     pub total_amount: u128,
     pub relayer_fee: u128,
